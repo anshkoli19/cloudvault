@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — CloudVault{% endblock %}
+
+{% block extra_head %}
+<style>
+  .dash-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;
+  }
+
+  .dash-title { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 700; }
+  .dash-sub   { color: var(--ink-soft); font-size: 0.9rem; margin-top: 2px; }
+
+  /* Stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1rem 1.2rem;
+  }
+
+  .stat-label { font-size: 0.78rem; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .stat-value { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 700; margin-top: 4px; }
+
+  /* Upload card */
+  .upload-card {
+    background: var(--surface); border: 2px dashed var(--border);
+    border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem;
+    transition: border-color 0.2s;
+  }
+
+  .upload-card:hover { border-color: var(--accent); }
+
+  .upload-inner { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+
+  .upload-label {
+    font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .upload-hint { font-size: 0.82rem; color: var(--ink-muted); }
+
+  input[type="file"] {
+    font-size: 0.88rem; color: var(--ink-soft);
+    flex: 1; min-width: 200px;
+  }
+
+  .toggle-label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.85rem; color: var(--ink-soft); cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* File table */
+  .file-table-wrap { overflow-x: auto; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  thead th {
+    text-align: left; padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.78rem; font-weight: 500;
+    color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  tbody tr { transition: background 0.12s; }
+  tbody tr:hover { background: var(--canvas); }
+  tbody td { padding: 12px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .file-name { font-weight: 500; color: var(--ink); max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-size { color: var(--ink-muted); white-space: nowrap; }
+  .file-date { color: var(--ink-muted); font-size: 0.85rem; white-space: nowrap; }
+
+  .badge-pub  { background:#d1fae5; color:#065f46; padding:3px 8px; border-radius:20px; font-size:0.75rem; }
+  .badge-priv { background:#f3f4f6; color:#6b7280; padding:3px 8px; border-radius:20px; font-size:0.75rem; }
+
+  .action-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+  .share-url-wrap {
+    margin-top: 6px; padding: 6px 10px;
+    background: var(--accent-lt); border-radius: 6px;
+    font-size: 0.78rem; color: var(--accent);
+    word-break: break-all;
+  }
+
+  .empty-state {
+    text-align: center; padding: 4rem 1rem;
+    color: var(--ink-muted);
+  }
+
+  .empty-state .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .empty-state p { font-size: 0.9rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="dash-header">
+    <div>
+      <div class="dash-title">My Files</div>
+      <div class="dash-sub">Stored securely on AWS S3 · Metadata in RDS PostgreSQL</div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total Files</div>
+      <div class="stat-value">{{ files | length }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Storage Used</div>
+      <div class="stat-value">
+        {% if total_bytes < 1024*1024 %}
+          {{ "%.1f"|format(total_bytes/1024) }} KB
+        {% else %}
+          {{ "%.1f"|format(total_bytes/1024/1024) }} MB
+        {% endif %}
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Public Files</div>
+      <div class="stat-value">{{ files | selectattr('is_public') | list | length }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Cloud Region</div>
+      <div class="stat-value" style="font-size:1rem; margin-top:8px;">ap-south-1</div>
+    </div>
+  </div>
+
+  <!-- Upload Form -->
+  <div class="upload-card">
+    <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+      <div class="upload-label">Upload a File</div>
+      <p class="upload-hint" style="margin-bottom:1rem;">Max 100 MB · PDF, images, docs, ZIP, MP4 supported</p>
+      <div class="upload-inner">
+        <input type="file" name="file" required />
+        <label class="toggle-label">
+          <input type="checkbox" name="is_public" />
+          Make public (shareable link)
+        </label>
+        <button type="submit" class="btn btn-primary">Upload to S3 ↑</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- File List -->
+  <div class="card" style="padding: 0; overflow: hidden;">
+    {% if files %}
+    <div class="file-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Filename</th>
+            <th>Size</th>
+            <th>Uploaded</th>
+            <th>Visibility</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in files %}
+          <tr id="file-row-{{ f.id }}">
+            <td>
+              <div class="file-name" title="{{ f.filename }}">{{ f.filename }}</div>
+            </td>
+            <td class="file-size">{{ f.size_display() }}</td>
+            <td class="file-date">{{ f.uploaded_at.strftime('%b %d, %Y') }}</td>
+            <td>
+              <span class="badge-{{ 'pub' if f.is_public else 'priv' }}" id="badge-{{ f.id }}">
+                {{ 'Public' if f.is_public else 'Private' }}
+              </span>
+              {% if f.is_public and f.share_token %}
+              <div class="share-url-wrap" id="share-url-{{ f.id }}">
+                🔗 {{ request.host_url }}share/{{ f.share_token }}
+              </div>
+              {% else %}
+              <div class="share-url-wrap" id="share-url-{{ f.id }}" style="display:none;"></div>
+              {% endif %}
+            </td>
+            <td>
+              <div class="action-row">
+                <a href="{{ url_for('download', file_id=f.id) }}" class="btn btn-sm">⬇ Download</a>
+                <button
+                  class="btn btn-sm"
+                  onclick="toggleShare({{ f.id }}, this)"
+                  data-public="{{ 'true' if f.is_public else 'false' }}"
+                >
+                  {{ '🔒 Make Private' if f.is_public else '🔗 Make Public' }}
+                </button>
+                <form method="POST" action="{{ url_for('delete_file', file_id=f.id) }}"
+                      style="display:inline;"
+                      onsubmit="return confirm('Delete {{ f.filename }}?');">
+                  <button type="submit" class="btn btn-sm btn-danger">🗑</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📂</div>
+      <p>No files yet. Upload your first file above!</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Cloud Services info strip -->
+  <div style="margin-top:1.5rem; padding:1rem 1.25rem; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); font-size:0.82rem; color:var(--ink-muted); display:flex; gap:1.5rem; flex-wrap:wrap;">
+    <span>📦 <strong>S3</strong> — File storage</span>
+    <span>🗄 <strong>RDS</strong> — File metadata</span>
+    <span>🔐 <strong>IAM</strong> — Access control</span>
+    <span>⚙ <strong>Elastic Beanstalk</strong> — App hosting</span>
+    <span>🖥 <strong>EC2</strong> — VM (IaaS)</span>
+    <span>🌐 <strong>CloudFront</strong> — CDN delivery</span>
+  </div>
+</div>
+
+<script>
+async function toggleShare(fileId, btn) {
+  btn.disabled = true;
+  btn.textContent = '...';
+
+  const resp = await fetch(`/toggle_share/${fileId}`, { method: 'POST' });
+  const data = await resp.json();
+
+  const badge   = document.getElementById(`badge-${fileId}`);
+  const urlWrap = document.getElementById(`share-url-${fileId}`);
+
+  if (data.is_public) {
+    badge.className   = 'badge-pub';
+    badge.textContent = 'Public';
+    btn.textContent   = '🔒 Make Private';
+    btn.dataset.public = 'true';
+    urlWrap.style.display = '';
+    urlWrap.textContent = '🔗 ' + data.share_url;
+  } else {
+    badge.className   = 'badge-priv';
+    badge.textContent = 'Private';
+    btn.textContent   = '🔗 Make Public';
+    btn.dataset.public = 'false';
+    urlWrap.style.display = 'none';
+    urlWrap.textContent   = '';
+  }
+
+  btn.disabled = false;
+}
+</script>
+{% endblock %}

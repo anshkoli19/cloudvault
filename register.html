@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Sign Up — CloudVault{% endblock %}
+
+{% block extra_head %}
+<style>
+  .auth-wrap {
+    min-height: calc(100vh - 160px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem 1rem;
+  }
+  .auth-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 2.5rem; width: 100%;
+    max-width: 420px; box-shadow: var(--shadow);
+  }
+  .auth-title { font-family:'Syne',sans-serif; font-size:1.6rem; font-weight:700; margin-bottom:0.4rem; }
+  .auth-sub { color:var(--ink-soft); font-size:0.9rem; margin-bottom:1.8rem; }
+  .auth-link { text-align:center; margin-top:1.2rem; font-size:0.88rem; color:var(--ink-soft); }
+  .auth-link a { color:var(--accent); text-decoration:none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-title">Create Account</div>
+    <p class="auth-sub">Join CloudVault — free file storage on AWS</p>
+
+    <form method="POST" action="{{ url_for('register') }}">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required placeholder="johndoe" />
+      </div>
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" required placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required placeholder="Min 8 characters" minlength="8"/>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;">
+        Create Account
+      </button>
+    </form>
+
+    <div class="auth-link">
+      Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

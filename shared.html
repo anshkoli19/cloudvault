@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ file.filename }} — CloudVault Shared File{% endblock %}
+
+{% block extra_head %}
+<style>
+  .shared-wrap {
+    min-height: calc(100vh - 160px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem 1rem;
+  }
+  .shared-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 2.5rem;
+    max-width: 460px; width: 100%; text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .file-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .file-title {
+    font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700;
+    word-break: break-all; margin-bottom: 0.5rem;
+  }
+  .file-meta { color: var(--ink-muted); font-size: 0.88rem; margin-bottom: 2rem; }
+  .security-note {
+    margin-top: 1.5rem; font-size: 0.78rem; color: var(--ink-muted);
+    padding: 10px; background: var(--canvas); border-radius: 8px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="shared-wrap">
+  <div class="shared-card">
+    <div class="file-icon">📁</div>
+    <div class="file-title">{{ file.filename }}</div>
+    <div class="file-meta">
+      Size: {{ file.size_display() }} &nbsp;·&nbsp; Shared via CloudVault
+    </div>
+
+    {% if download_url %}
+      <a href="{{ download_url }}" class="btn btn-primary" style="justify-content:center; padding:12px 24px;">
+        ⬇ Download File
+      </a>
+    {% else %}
+      <p style="color: var(--danger);">This link has expired. Please request a new one.</p>
+    {% endif %}
+
+    <div class="security-note">
+      🔐 Download link is generated via AWS S3 Pre-signed URL (expires in 1 hour) — Security as a Service
+    </div>
+  </div>
+</div>
+{% endblock %}

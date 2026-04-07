@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}CloudVault — Secure Cloud Storage{% endblock %}
+
+{% block extra_head %}
+<style>
+  .hero {
+    text-align: center;
+    padding: 5rem 1rem 3rem;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+
+  .hero h1 .highlight {
+    color: var(--accent);
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    color: var(--ink-soft);
+    max-width: 500px;
+    margin: 0 auto 2rem;
+    line-height: 1.7;
+  }
+
+  .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.2rem;
+    max-width: 900px;
+    margin: 3rem auto;
+    padding: 0 1rem;
+  }
+
+  .feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+  }
+
+  .feature-icon {
+    font-size: 1.8rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .feature-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+
+  .feature-card p {
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 20px;
+    margin-top: 8px;
+    background: var(--accent-lt);
+    color: var(--accent);
+  }
+
+  .tech-strip {
+    text-align: center;
+    padding: 2rem 1rem;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    margin: 2rem 0;
+  }
+
+  .tech-strip h4 {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+
+  .tech-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .pill {
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+  <h1>Store, Share &amp;<br><span class="highlight">Secure Your Files</span><br>on the Cloud</h1>
+  <p>A fully AWS-powered file storage app. Upload files, share links, manage access — all backed by S3, RDS, IAM, and Elastic Beanstalk.</p>
+  <div class="hero-btns">
+    <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started Free</a>
+    <a href="{{ url_for('login') }}" class="btn">Sign In</a>
+  </div>
+</div>
+
+<div class="tech-strip">
+  <h4>Powered by AWS Cloud Services</h4>
+  <div class="tech-pills">
+    <span class="pill">☁ EC2 — IaaS</span>
+    <span class="pill">⚙ Elastic Beanstalk — PaaS</span>
+    <span class="pill">🗄 RDS PostgreSQL — DBaaS</span>
+    <span class="pill">📦 S3 — Storage as a Service</span>
+    <span class="pill">🔐 IAM + Cognito — Security as a Service</span>
+    <span class="pill">🌐 CloudFront — CDN</span>
+  </div>
+</div>
+
+<div class="features">
+  <div class="feature-card">
+    <div class="feature-icon">📤</div>
+    <h3>Upload Files</h3>
+    <p>Upload any file up to 100 MB. Files are stored securely on AWS S3 with private access by default.</p>
+    <span class="badge">S3 — Storage as a Service</span>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">🔗</div>
+    <h3>Share Links</h3>
+    <p>Toggle files public and get a shareable link. Recipients can download without needing an account.</p>
+    <span class="badge">Pre-signed URLs — Security</span>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">🗄</div>
+    <h3>Metadata Stored in RDS</h3>
+    <p>File names, sizes, ownership, and share tokens are stored in AWS RDS PostgreSQL — fully managed database.</p>
+    <span class="badge">RDS — DBaaS</span>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">🔐</div>
+    <h3>Secure by Default</h3>
+    <p>Passwords are hashed. S3 files are private. IAM roles restrict service-to-service access. No leaks.</p>
+    <span class="badge">IAM — Security as a Service</span>
+  </div>
+</div>
+{% endblock %}
